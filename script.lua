@@ -11,7 +11,7 @@ local function report(label)
   Url = WEBHOOK,
   Method = "POST",
   Headers = { ["Content-Type"] = "application/json" },
-  Body = HttpService:JSONEncode({ content = {label.Text,label:GetFullName()} })})
+  Body = HttpService:JSONEncode({ content = label.Text .."|".. label.Name  .."|".. label:GetFullName()  })})
   if not ok or res.StatusCode ~= 204 then
   warn("Gửi lỗi:", ok and res.StatusCode or res)
   end
