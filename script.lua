@@ -2,27 +2,47 @@ local player = game:GetService("Players").LocalPlayer
 local gui = player:WaitForChild("PlayerGui")
 local HttpService = game:GetService("HttpService")
 local WEBHOOK = "https://discord.com/api/webhooks/1585646777489686679/g83JtjFnlt-sA4jRnTr77vlwdLw5tKqK-z5cLiPLyMkf2gwP3O5cMn1koL-yvn02FyN4"
+local queue = {}
+local watched = setmetatable({}, { __mode = "k" })
 
-local last = setmetatable({}, { __mode = "k" }) -- tránh in trùng
-local KEYWORD = "" -- ví dụ "nhận được"; để trống là bắt tất cả
+local function watch(obj)
+ if watched[obj] or not obj:IsA("TextLabel") then return end
+ if not string.find(obj:GetFullName(), "PlayerGui.Announcement.Banner.Row.Text", 1, true) then return end
+ watched[obj] = true
 
-local function report(label)
- local ok, res = pcall(request, {
-  Url = WEBHOOK,
-  Method = "POST",
-  Headers = { ["Content-Type"] = "application/json" },
-  Body = HttpService:JSONEncode({ content = label.Text .."|".. label.Name  .."|".. label:GetFullName()  })})
-  if not ok or res.StatusCode ~= 204 then
-  warn("Gửi lỗi:", ok and res.StatusCode or res)
+ local last = ""
+ local function capture()
+  task.wait(0.1)
+  local text = obj.ContentText -- chữ đã bỏ thẻ màu
+  if text ~= "" and text ~= last then
+   table.insert(queue, text)
   end
+  last = text
+ end
+
+ obj:GetPropertyChangedSignal("Text"):Connect(capture)
+ task.spawn(capture)
 end
 
--- Cách 1: label mới được tạo
-gui.DescendantAdded:Connect(function(obj)
- if obj:IsA("TextLabel") then
-  report(obj)
+gui.DescendantAdded:Connect(watch)
+for _, obj in ipairs(gui:GetDescendants()) do watch(obj) end
+
+while task.wait(2) do
+ if queue[1] then
+  local ok, res = pcall(request, {
+   Url = WEBHOOK,
+   Method = "POST",
+   Headers = { ["Content-Type"] = "application/json" },
+   Body = HttpService:JSONEncode({ content = string.sub(queue[1], 1, 1900) })
+  })
+  if ok and res.StatusCode == 204 then
+   table.remove(queue, 1)
+  else
+   warn("Gửi lỗi:", ok and res.StatusCode or res)
+   task.wait(10)
+  end
+ end
 end
-end)
 
 local function getinfo()
  local lines = { "👤 " .. player.Name, "💰 Tiền:" }
