@@ -1,6 +1,6 @@
 local HttpService = game:GetService("HttpService")
 local player = game:GetService("Players").LocalPlayer
-local WEBHOOK = "URL_WEBHOOK_CỦA_BẠN"
+local WEBHOOK = "https://discord.com/api/webhooks/1585646777489686679/g83JtjFnlt-sA4jRnTr77vlwdLw5tKqK-z5cLiPLyMkf2gwP3O5cMn1koL-yvn02FyN4"
 
 local function report()
  local lines = { "👤 " .. player.Name, "💰 Tiền:" }
