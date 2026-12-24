@@ -17,25 +17,11 @@ local function report(label)
   end
 end
 
-local function watch(obj)
- if not obj:IsA("TextLabel") then return end
- -- Cách 2: theo dõi đổi chữ
- obj:GetPropertyChangedSignal("Text"):Connect(function()
-  report(obj)
- end)
-end
-
--- Label đã có sẵn
-for _, obj in ipairs(gui:GetDescendants()) do
- watch(obj)
-end
-
 -- Cách 1: label mới được tạo
 gui.DescendantAdded:Connect(function(obj)
  if obj:IsA("TextLabel") then
-  watch(obj)
-  task.delay(0.1, report, obj)
- end
+  report(obj)
+end
 end)
 
 local function getinfo()
