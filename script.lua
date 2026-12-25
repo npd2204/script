@@ -1,7 +1,9 @@
 local player = game:GetService("Players").LocalPlayer
 local gui = player:WaitForChild("PlayerGui")
 local HttpService = game:GetService("HttpService")
-local WEBHOOK = "https://discord.com/api/webhooks/1585646777489686679/g83JtjFnlt-sA4jRnTr77vlwdLw5tKqK-z5cLiPLyMkf2gwP3O5cMn1koL-yvn02FyN4"
+local WEBHOOK_1 = "https://discord.com/api/webhooks/1585646777489686679/g83JtjFnlt-sA4jRnTr77vlwdLw5tKqK-z5cLiPLyMkf2gwP3O5cMn1koL-yvn02FyN4"
+local WEBHOOK_2 = "https://discord.com/api/webhooks/1585871143049502803/BBf4ViH2qOhL0K6QiwbaQzUdlJFpIausvxE5Tp9cO4azb1yvhvOpsC09xOt9DpXnAkzc"
+local WEBHOOK_2 = "https://discord.com/api/webhooks/1585883211853201531/TWNavGahYTwnFOL_WwEU0W4ZC9-Tkz-J3YL-6CFTxcQxOeC3M8yxLQGkCaHEY3KStyEZ"
 local watched = setmetatable({}, { __mode = "k" })
 local GuiService = game:GetService("GuiService")
 local WORKER_URL = "https://anhyeumyhoa.nguyenphidong220409.workers.dev/" -- Thay bằng link Worker của bạn
@@ -9,18 +11,46 @@ local SECRET_KEY = "toiyeuhtmh4914" -- Phải khớp với SECRET_KEY trên Work
 local PING_INTERVAL = 180 -- Gửi mỗi 3 phút (180 giây) để tối ưu gói miễn phí cho 150 acc
 local httpRequest = (syn and syn.request) or (http and http.request) or http_request or request
 
-local function sent_request(text)
- local ok, res = pcall(request, {
-  Url = WEBHOOK,
+local function sent_request(text,sever)
+  if sever == 1 then
+  local ok, res = pcall(request, {
+  Url = WEBHOOK_1,
   Method = "POST",
   Headers = { ["Content-Type"] = "application/json" },
   Body = HttpService:JSONEncode({ 
     username=player.Name,
     content = text})
  })
- if not ok or res.StatusCode ~= 204 then
+  if not ok or res.StatusCode ~= 204 then
   warn("Gửi lỗi:", ok and res.StatusCode or res)
-end
+ end
+ end
+ if sever == 2 then
+  local ok, res = pcall(request, {
+  Url = WEBHOOK_2,
+  Method = "POST",
+  Headers = { ["Content-Type"] = "application/json" },
+  Body = HttpService:JSONEncode({ 
+    username=player.Name,
+    content = text})
+ })
+  if not ok or res.StatusCode ~= 204 then
+  warn("Gửi lỗi:", ok and res.StatusCode or res)
+ end
+ end
+ if sever == 3 then
+  local ok, res = pcall(request, {
+  Url = WEBHOOK_3,
+  Method = "POST",
+  Headers = { ["Content-Type"] = "application/json" },
+  Body = HttpService:JSONEncode({ 
+    username=player.Name,
+    content = text})
+ })
+  if not ok or res.StatusCode ~= 204 then
+  warn("Gửi lỗi:", ok and res.StatusCode or res)
+ end
+ end
 end
 
 local function sendPost(endpoint)
@@ -57,7 +87,7 @@ GuiService.ErrorMessageChanged:Connect(function()
 	end
 end)
 
-sent_request("connected")
+sent_request("🟢 Đã kết nối!",1)
 
 GuiService.ErrorMessageChanged:Connect(onDisconnectedPrompt)
 
@@ -71,7 +101,7 @@ local function watch(obj)
   task.wait(0.3)
   local text = obj.ContentText -- chữ đã bỏ thẻ màu
   if text ~= "" and text ~= last then
-   sent_request(text)
+   sent_request(text,2)
   end
   last = text
  end
@@ -82,36 +112,45 @@ end
 
 gui.DescendantAdded:Connect(watch)
 
-local function getinfo()
- local lines = { "👤 " .. player.Name, "💰 Tiền:" }
-
- local stats = player:FindFirstChild("leaderstats")
- for _, v in ipairs(stats and stats:GetChildren() or {}) do
-  if v:IsA("ValueBase") then
-   table.insert(lines, v.Name .. ": " .. tostring(v.Value))
-  end
- end
-
- local items = {}
- local function count(folder)
+local function count(folder)
+  local items = {}
   if not folder then return end
   for _, t in ipairs(folder:GetChildren()) do
    if t:IsA("Tool") then
     items[t.Name] = (items[t.Name] or 0) + 1
    end
   end
- end
- count(player:FindFirstChild("Backpack"))
- count(player.Character)
-
- table.insert(lines, "🎒 Vật phẩm:")
- for name, n in pairs(items) do
-  table.insert(lines, name .. " x" .. n)
+  return items
  end
 
- return string.sub(table.concat(lines, "\n"), 1, 1900)
+
+
+local function checkinvent()
+	local inv = {}
+	local lines = { "🎒 Vật phẩm:" }
+
+	-- Hàm phụ để gộp số lượng vật phẩm từ Backpack và Character vào chung bảng inv
+	local function addItems(container)
+		if not container then return end
+		for name, n in pairs(count(container)) do
+			inv[name] = (inv[name] or 0) + n
+		end
+	end
+
+	addItems(player:FindFirstChild("Backpack"))
+	addItems(player.Character)
+
+	for name, n in pairs(inv) do
+		table.insert(lines, name .. " x" .. n)
+	end
+
+	return string.sub(table.concat(lines, "\n"), 1, 1900)
 end
 
-while false do
- sent_request(getinfo())
+
+
+while true do
+ sent_request(checkinvent(),3)
+task.wait(5)
 end
+  end
