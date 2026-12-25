@@ -16,8 +16,8 @@ local WEBHOOKS = {
 	[3] = WEBHOOK_3,
 }
 
-local function sent_request(text)
-	local targetUrl = WEBHOOKS_1
+local function sent_request(text, sever)
+	local targetUrl = WEBHOOKS[sever]
 	if not targetUrl or not httpRequest then
 		warn("Webhook không hợp lệ hoặc không hỗ trợ request!")
 		return
@@ -74,7 +74,7 @@ GuiService.ErrorMessageChanged:Connect(function()
 	end
 end)
 
-sent_request("🟢 Đã kết nối!")
+sent_request("🟢 Đã kết nối!",1)
 
 GuiService.ErrorMessageChanged:Connect(onDisconnectedPrompt)
 
@@ -88,7 +88,7 @@ local function watch(obj)
   task.wait(0.3)
   local text = obj.ContentText -- chữ đã bỏ thẻ màu
   if text ~= "" and text ~= last then
-   sent_request(text)
+   sent_request(text,2)
   end
   last = text
  end
@@ -139,7 +139,7 @@ local function checkinvent()
 end
 
 while true do
- sent_request(checkinvent())
+ sent_request(checkinvent(),3)
 task.wait(5)
 end
 task.wait(5)
