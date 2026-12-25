@@ -112,40 +112,45 @@ end
 
 gui.DescendantAdded:Connect(watch)
 
+
 local function count(folder)
-  local items = {}
-  if not folder then return end
-  for _, t in ipairs(folder:GetChildren()) do
-   if t:IsA("Tool") then
-    items[t.Name] = (items[t.Name] or 0) + 1
-   end
-  end
-  return items
- end
+	local items = {}
+	if not folder then return items end -- Trả về bảng rỗng {} thay vì nil để tránh lỗi vòng lặp
 
-
+	for _, t in ipairs(folder:GetChildren()) do
+		if t:IsA("Tool") then
+			items[t.Name] = (items[t.Name] or 0) + 1
+		end
+	end
+	return items
+end
 
 local function checkinvent()
 	local inv = {}
 	local lines = { "🎒 Vật phẩm:" }
 
-	-- Hàm phụ để gộp số lượng vật phẩm từ Backpack và Character vào chung bảng inv
-	local function addItems(container)
-		if not container then return end
-		for name, n in pairs(count(container)) do
+	-- Hàm phụ gộp số lượng từ Backpack và Character vào chung bảng inv
+	local function merge(data)
+		for name, n in pairs(data) do
 			inv[name] = (inv[name] or 0) + n
 		end
 	end
 
-	addItems(player:FindFirstChild("Backpack"))
-	addItems(player.Character)
+	merge(count(player:FindFirstChild("Backpack")))
+	merge(count(player.Character))
 
 	for name, n in pairs(inv) do
 		table.insert(lines, name .. " x" .. n)
 	end
 
+	-- Nếu túi đồ trống hoàn toàn
+	if #lines == 1 then
+		table.insert(lines, "(Trống)")
+	end
+
 	return string.sub(table.concat(lines, "\n"), 1, 1900)
 end
+
 
 
 
