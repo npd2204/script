@@ -3,13 +3,17 @@ local gui = player:WaitForChild("PlayerGui")
 local HttpService = game:GetService("HttpService")
 local WEBHOOK = "https://discord.com/api/webhooks/1585646777489686679/g83JtjFnlt-sA4jRnTr77vlwdLw5tKqK-z5cLiPLyMkf2gwP3O5cMn1koL-yvn02FyN4"
 local watched = setmetatable({}, { __mode = "k" })
+local GuiService = game:GetService("GuiService")
+local StarterGui = game:GetService("StarterGui")
 
 local function sent_request(text)
  local ok, res = pcall(request, {
   Url = WEBHOOK,
   Method = "POST",
   Headers = { ["Content-Type"] = "application/json" },
-  Body = HttpService:JSONEncode({ content = player.Name .. " | " .. text})
+  Body = HttpService:JSONEncode({ 
+    username=player.Name,
+    content = text})
  })
  if not ok or res.StatusCode ~= 204 then
   warn("Gửi lỗi:", ok and res.StatusCode or res)
@@ -17,6 +21,12 @@ end
 end
  
 sent_request("connected")
+
+local function onDisconnectedPrompt()
+  sent_request("error:disconeted")
+end
+
+GuiService.ErrorMessageChanged:Connect(onDisconnectedPrompt)
 
 local function watch(obj)
  if watched[obj] or not obj:IsA("TextLabel") then return end
