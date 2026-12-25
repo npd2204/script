@@ -10,48 +10,37 @@ local WORKER_URL = "https://anhyeumyhoa.nguyenphidong220409.workers.dev/" -- Tha
 local SECRET_KEY = "toiyeuhtmh4914" -- Phải khớp với SECRET_KEY trên Worker
 local PING_INTERVAL = 180 -- Gửi mỗi 3 phút (180 giây) để tối ưu gói miễn phí cho 150 acc
 local httpRequest = (syn and syn.request) or (http and http.request) or http_request or request
+local WEBHOOKS = {
+	[1] = WEBHOOK_1,
+	[2] = WEBHOOK_2,
+	[3] = WEBHOOK_3,
+}
 
-local function sent_request(text,sever)
-  if sever == 1 then
-  local ok, res = pcall(request, {
-  Url = WEBHOOK_1,
-  Method = "POST",
-  Headers = { ["Content-Type"] = "application/json" },
-  Body = HttpService:JSONEncode({ 
-    username=player.Name,
-    content = text})
- })
-  if not ok or res.StatusCode ~= 204 then
-  warn("Gửi lỗi:", ok and res.StatusCode or res)
- end
- end
- if sever == 2 then
-  local ok, res = pcall(request, {
-  Url = WEBHOOK_2,
-  Method = "POST",
-  Headers = { ["Content-Type"] = "application/json" },
-  Body = HttpService:JSONEncode({ 
-    username=player.Name,
-    content = text})
- })
-  if not ok or res.StatusCode ~= 204 then
-  warn("Gửi lỗi:", ok and res.StatusCode or res)
- end
- end
- if sever == 3 then
-  local ok, res = pcall(request, {
-  Url = WEBHOOK_3,
-  Method = "POST",
-  Headers = { ["Content-Type"] = "application/json" },
-  Body = HttpService:JSONEncode({ 
-    username=player.Name,
-    content = text})
- })
-  if not ok or res.StatusCode ~= 204 then
-  warn("Gửi lỗi:", ok and res.StatusCode or res)
- end
- end
+local httpRequest = (syn and syn.request) or (http and http.request) or http_request or request
+
+local function sent_request(text, sever)
+	local targetUrl = WEBHOOKS[sever]
+	if not targetUrl or not httpRequest then
+		warn("Webhook không hợp lệ hoặc không hỗ trợ request!")
+		return
+	end
+
+	local ok, res = pcall(httpRequest, {
+		Url = targetUrl,
+		Method = "POST",
+		Headers = { ["Content-Type"] = "application/json" },
+		Body = HttpService:JSONEncode({
+			username = player.Name,
+			content = text
+		})
+	})
+
+	-- Kiểm tra an toàn cả trường hợp res bị nil và StatusCode khác 200/204
+	if not ok or not res or (res.StatusCode ~= 204 and res.StatusCode ~= 200) then
+		warn("Gửi lỗi:", ok and (res and res.StatusCode or "Không có phản hồi") or res)
+	end
 end
+
 
 local function sendPost(endpoint)
 	if not httpRequest then return end
