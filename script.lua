@@ -16,8 +16,6 @@ local WEBHOOKS = {
 	[3] = WEBHOOK_3,
 }
 
-local httpRequest = (syn and syn.request) or (http and http.request) or http_request or request
-
 local function sent_request(text, sever)
 	local targetUrl = WEBHOOKS[sever]
 	if not targetUrl or not httpRequest then
@@ -140,11 +138,9 @@ local function checkinvent()
 	return string.sub(table.concat(lines, "\n"), 1, 1900)
 end
 
-
-
-
 while true do
  sent_request(checkinvent(),3)
 task.wait(5)
 end
+task.wait(5)
   end
