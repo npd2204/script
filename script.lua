@@ -3,7 +3,7 @@ local gui = player:WaitForChild("PlayerGui")
 local HttpService = game:GetService("HttpService")
 local WEBHOOK_1 = "https://discord.com/api/webhooks/1585646777489686679/g83JtjFnlt-sA4jRnTr77vlwdLw5tKqK-z5cLiPLyMkf2gwP3O5cMn1koL-yvn02FyN4"
 local WEBHOOK_2 = "https://discord.com/api/webhooks/1585871143049502803/BBf4ViH2qOhL0K6QiwbaQzUdlJFpIausvxE5Tp9cO4azb1yvhvOpsC09xOt9DpXnAkzc"
-local WEBHOOK_2 = "https://discord.com/api/webhooks/1585883211853201531/TWNavGahYTwnFOL_WwEU0W4ZC9-Tkz-J3YL-6CFTxcQxOeC3M8yxLQGkCaHEY3KStyEZ"
+local WEBHOOK_3 = "https://discord.com/api/webhooks/1585883211853201531/TWNavGahYTwnFOL_WwEU0W4ZC9-Tkz-J3YL-6CFTxcQxOeC3M8yxLQGkCaHEY3KStyEZ"
 local watched = setmetatable({}, { __mode = "k" })
 local GuiService = game:GetService("GuiService")
 local WORKER_URL = "https://anhyeumyhoa.nguyenphidong220409.workers.dev/" -- Thay bằng link Worker của bạn
